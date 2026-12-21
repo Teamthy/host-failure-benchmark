@@ -57,7 +57,17 @@ On any other system the same three commands with `artifacts/run-...` in place of
 
 `audit/regressions.py` is the same idea with harder mutations, one per finding in the November 2026 review. Each of them passed verification before that review and has to be caught now:
 
-Whole thing runs in seconds, well inside the thirty minutes the spec allowed.
+```powershell
+python audit\regressions.py
+```
+
+To run every check in one command, on any system:
+
+```powershell
+python check_all.py
+```
+
+It runs the three programs on the included run and on a fresh one, runs the regressions, compares the fresh run with `example/run/` byte for byte, and checks the dated checksum records. CI runs it on every push, on Linux with Python 3.9 to 3.13 and on Windows. The whole thing runs in seconds.
 
 ## Three probes, and why they are separate
 
@@ -78,7 +88,7 @@ for anything else.
 
 ## A finished run is included
 
-`example/run/` is one complete run, exactly as the programs wrote it, with one exception: `port.txt` is left out, because the port changes between runs and every other file in the directory is byte-identical. You can check the checks without running anything:
+`example/run/` is one complete run, exactly as the programs wrote it, with one exception: `port.txt` is left out, because the port changes between runs. Every other file in the directory is byte-identical between runs, except that `manifest.json` records the Python version that wrote it. You can check the checks without running anything:
 
 ```powershell
 python verify.py example\run
@@ -113,8 +123,17 @@ bench/stub_store.py a fixture that answers every request and confirms the wrong 
 run.py              runs every scenario, asserts nothing
 verify.py           reads artifacts, decides, writes verify-report.json
 challenge.py        damages a run and confirms the damage is caught
+check_all.py        runs every check above in one command
 example/run/        one finished run, unedited
+audit/              the review's counterexamples kept as tests, the findings register and its evidence logs
+review/             the 3 November 2026 verification kit: scripts, recorded outputs and results
+CONTRIBUTION.md     who wrote and proposed what, kept from the first commit
+SHA256SUMS-2026-11-03.txt   hashes of the twelve files published on 3 November 2026
 ```
+
+`SHA256SUMS-2026-11-03.txt` is a dated record and is not edited. This README was changed on 20 November 2026, so its line in that record matches the README at commit `126f1c0` and not the current one. The other eleven lines still match, and `check_all.py` checks them.
+
+To report a security problem, see `SECURITY.md`. To report a wrong result or propose a change, see `CONTRIBUTING.md`.
 
 ## Licence
 
